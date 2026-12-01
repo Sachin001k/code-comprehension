@@ -40,8 +40,17 @@ async function runPython(files: Record<string, string>, testFiles: Record<string
     py.FS.writeFile(full, c);
   }
   const fn = py.globals.get('__cc_run');
-  const json = fn(ws, py.toPy(Object.keys(testFiles)));
+  const args = [ws, py.toPy(Object.keys(testFiles)), '/home/pyodide/ws'];
+  // callPromising enables stack switching (JSPI) so tests can call asyncio.run() synchronously.
+  let json: string;
+  try {
+    json = typeof fn.callPromising === 'function' ? await fn.callPromising(...args) : fn(...args);
+  } catch (e) {
+    if (!/stack switch|JSPI|WebAssembly\.(Suspending|promising)/i.test(String(e))) throw e;
+    json = fn(...args);
+  }
   fn.destroy?.();
+  try { py.FS.chdir('/home/pyodide'); } catch { /* ignore */ }
   return JSON.parse(json);
 }
 

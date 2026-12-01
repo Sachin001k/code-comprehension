@@ -21,7 +21,7 @@ Progress is stored in the browser. To test every level without unlocking them, s
 
 1. Create a project at supabase.com.
 2. `cp .env.example .env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
-3. In the SQL editor, run `supabase/migrations/0001_init.sql` and `supabase/migrations/0002_grants.sql`, then:
+3. In the SQL editor, run the files in `supabase/migrations/` in order (`0001_init.sql`, `0002_grants.sql`, `0003_hide_test_accounts.sql`), then:
    ```bash
    npm run gen:seed        # writes supabase/seed_problems.sql from the content bank
    ```
@@ -51,6 +51,21 @@ npm run validate -- l3-a         # only files whose name contains "l3-a"
 ```
 
 The validator runs predict programs with real toolchains (node, python3, javac/java, clang++) and compares stdout. It also checks that every code stage's hidden tests **fail** on the original code and **pass** with the reference solution. Java and C++ content needs a JDK and clang++ (or g++) on the machine running the validator; the browser never needs them.
+
+## Testing
+
+| Command | What it checks |
+|---|---|
+| `npm run validate` | Every problem executed with real toolchains (answers + hidden tests) |
+| `npm run e2e:runtime` | Every code stage run in the real browser runtime (Web Worker / Pyodide): fails on the original, passes with the solution |
+| `npm run e2e:ui` | Plays all problems through the UI with the correct answers and expects a 100% scorecard |
+| `npm run e2e:supabase` | Real Supabase project: RLS, tamper protection, server-side Elo, replay protection, leaderboard, and sign-in → solve → rating via the UI |
+
+The e2e scripts need `npm run dev` running and Google Chrome (or set `CHROME_PATH`). `e2e:supabase` creates one test account (`e2e_bot`, hidden from the leaderboard) and stores its credentials in `.env.local`.
+
+## Keeping the free Supabase project awake
+
+Free projects pause after about a week without activity. `.github/workflows/supabase-keepalive.yml` queries the database every 3 days. It needs the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions). GitHub disables scheduled workflows in repositories with no commits for 60 days; re-enable it from the Actions tab if that happens.
 
 ## Deploy
 

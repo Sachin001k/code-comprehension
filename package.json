@@ -9,7 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
-    "gen:seed": "tsx scripts/gen-seed.ts"
+    "gen:seed": "tsx scripts/gen-seed.ts",
+    "e2e:runtime": "node scripts/e2e/runtime.mjs",
+    "e2e:ui": "node scripts/e2e/playthrough.mjs",
+    "e2e:supabase": "node scripts/e2e/supabase.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -31,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "playwright-core": "^1.65.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",

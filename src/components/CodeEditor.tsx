@@ -44,6 +44,7 @@ export default function CodeEditor({ path, value, language, readOnly, onChange, 
 
   const onMount: OnMount = (editor) => {
     edRef.current = editor;
+    if (import.meta.env.DEV) (window as unknown as { __ccEditor: unknown }).__ccEditor = editor;
     decoRef.current = editor.createDecorationsCollection([]);
     editor.onMouseDown((e) => {
       const ln = e.target.position?.lineNumber;

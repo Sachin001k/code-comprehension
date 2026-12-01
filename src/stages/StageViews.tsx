@@ -27,7 +27,7 @@ export function PredictView({ ctx, stage }: { ctx: StageCtx; stage: PredictStage
       {stage.entry && <div className="text-xs text-muted">Program entry: <button className="font-mono text-accent hover:underline" onClick={() => ctx.openFile(stage.entry!)}>{stage.entry}</button></div>}
       {opts ? (
         <div className="space-y-2">
-          {opts.map((o) => <Choice key={o} selected={pick === o} onClick={() => { setPick(o); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
+          {opts.map((o) => <Choice key={o} opt={stage.options!.indexOf(o)} selected={pick === o} onClick={() => { setPick(o); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
         </div>
       ) : (
         <div>
@@ -70,7 +70,7 @@ export function FindBugView({ ctx, stage }: { ctx: StageCtx; stage: FindBugStage
       </div>
       <div className="text-xs font-medium text-muted">Root cause</div>
       <div className="space-y-2">
-        {opts.map(({ o, i }) => <Choice key={i} selected={pick === i} onClick={() => { setPick(i); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
+        {opts.map(({ o, i }) => <Choice key={i} opt={i} selected={pick === i} onClick={() => { setPick(i); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
       </div>
       {msg && <Feedback kind="bad">{msg}</Feedback>}
       <SubmitRow mock={ctx.mock} disabled={pick == null || ctx.selectedLine == null} onSubmit={submit} onReveal={() => ctx.complete({ correct: false, revealed: true })} />
@@ -101,7 +101,7 @@ export function McqView({ ctx, stage }: { ctx: StageCtx; stage: McqStage }) {
     <div className="space-y-3">
       {multi && <div className="text-xs font-medium text-warn">Select all that apply</div>}
       <div className="space-y-2">
-        {opts.map(({ o, i }) => <Choice key={i} multi={multi} selected={sel.includes(i)} onClick={() => toggle(i)}><ChoiceLabel text={o} /></Choice>)}
+        {opts.map(({ o, i }) => <Choice key={i} opt={i} multi={multi} selected={sel.includes(i)} onClick={() => toggle(i)}><ChoiceLabel text={o} /></Choice>)}
       </div>
       {msg && <Feedback kind="bad">{msg}</Feedback>}
       <SubmitRow mock={ctx.mock} disabled={!sel.length} onSubmit={submit} onReveal={() => ctx.complete({ correct: false, revealed: true })} />
@@ -144,6 +144,7 @@ export function TraceView({ ctx, stage }: { ctx: StageCtx; stage: TraceStage }) 
         {order.map((it, i) => (
           <li
             key={it}
+            data-trace={stage.items.indexOf(it)}
             draggable
             onDragStart={() => setDrag(i)}
             onDragOver={(e) => { e.preventDefault(); if (drag !== null && drag !== i) { move(drag, i); setDrag(i); } }}
@@ -194,7 +195,7 @@ export function ReviewAiView({ ctx, stage }: { ctx: StageCtx; stage: ReviewAiSta
       </div>
       <div className="text-xs font-medium text-muted">Your verdict</div>
       <div className="space-y-2">
-        {opts.map(({ o, i }) => <Choice key={i} selected={pick === i} onClick={() => { setPick(i); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
+        {opts.map(({ o, i }) => <Choice key={i} opt={i} selected={pick === i} onClick={() => { setPick(i); setMsg(null); }}><ChoiceLabel text={o} /></Choice>)}
       </div>
       {msg && <Feedback kind="bad">{msg}</Feedback>}
       <SubmitRow mock={ctx.mock} disabled={pick == null} onSubmit={submit} onReveal={() => ctx.complete({ correct: false, revealed: true })} />

@@ -7,15 +7,27 @@
 export const PY_HARNESS = String.raw`
 import sys, os, json, time, traceback, importlib.util, io, contextlib, inspect, asyncio
 
-def __cc_run(WS, TEST_FILES):
-    if WS not in sys.path:
-        sys.path.insert(0, WS)
-    # drop cached workspace modules so edits are picked up between runs
+def __cc_from_ws(mod, prefix):
+    f = getattr(mod, '__file__', None) or ''
+    if f.startswith(prefix):
+        return True
+    # namespace packages (directories without __init__.py) have no __file__, only __path__
+    try:
+        return any(str(p).startswith(prefix) for p in (getattr(mod, '__path__', None) or []))
+    except Exception:
+        return False
+
+def __cc_run(WS, TEST_FILES, PREFIX=None):
+    # PREFIX covers every workspace dir ever used in this interpreter (browser reuses one Pyodide).
+    prefix = PREFIX or WS
+    sys.path[:] = [p for p in sys.path if not str(p).startswith(prefix)]
+    sys.path.insert(0, WS)
+    # drop cached workspace modules (incl. namespace packages) so edits are picked up between runs
     for name, mod in list(sys.modules.items()):
-        f = getattr(mod, '__file__', None) or ''
-        if f.startswith(WS):
+        if mod is not None and __cc_from_ws(mod, prefix):
             del sys.modules[name]
     importlib.invalidate_caches()
+    os.chdir(WS)  # tests may open data files by relative path
     results = []
     logs = io.StringIO()
     err = None

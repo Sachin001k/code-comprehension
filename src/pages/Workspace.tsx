@@ -63,6 +63,7 @@ export default function Workspace() {
   const [result, setResult] = useState<{ score: number; delta: number; newRating: number; alreadyRated: boolean } | null>(null);
   const metrics = useRef<SessionMetrics>({ prompts: 0, promptsWithContext: 0, earlyPrompts: 0, filesOpened: new Set(firstOpen ? [firstOpen] : []), stagesRanTests: 0 });
   const mockInit = useRef(false);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   // Mock interviews always start fresh.
   useEffect(() => {
@@ -339,8 +340,9 @@ export default function Workspace() {
         </div>
       </header>
 
-      {/* Desktop: 3 panels */}
-      <div className="hidden min-h-0 flex-1 lg:flex">
+      {/* Desktop: 3 panels. Only one layout is mounted so there is a single editor / chat state. */}
+      {isDesktop ? (
+      <div className="flex min-h-0 flex-1">
         <aside className="w-56 shrink-0 overflow-y-auto border-r border-line bg-panel">{explorer}</aside>
         <section className="min-w-0 flex-1">{editor}</section>
         <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-panel xl:w-[460px]">
@@ -356,9 +358,9 @@ export default function Workspace() {
           </div>
         </aside>
       </div>
-
-      {/* Mobile/tablet: one panel at a time */}
-      <div className="flex min-h-0 flex-1 flex-col lg:hidden">
+      ) : (
+      /* Mobile/tablet: one panel at a time */
+      <div className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1">
           <div className={mobileTab === 'files' ? 'h-full overflow-y-auto bg-panel' : 'hidden'}>{explorer}</div>
           <div className={mobileTab === 'code' ? 'h-full' : 'hidden'}>{editor}</div>
@@ -374,8 +376,20 @@ export default function Workspace() {
           ))}
         </nav>
       </div>
+      )}
     </div>
   );
+}
+
+function useMediaQuery(q: string) {
+  const [m, setM] = useState(() => (typeof window !== 'undefined' ? window.matchMedia(q).matches : true));
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [q]);
+  return m;
 }
 
 function StageBody({ ctx }: { ctx: StageCtx }) {
@@ -439,7 +453,7 @@ function FileTree({ files, active, editable, modified, onOpen }: { files: string
       .sort((a, b) => Number(a.file) - Number(b.file) || a.name.localeCompare(b.name))
       .map((c) =>
         c.file ? (
-          <button key={c.path} onClick={() => onOpen(c.path)} style={{ paddingLeft: 10 + depth * 12 }} className={clsx('flex w-full items-center gap-1.5 py-1 pr-2 text-left text-xs', c.path === active ? 'bg-accent/10 text-fg' : 'text-muted hover:bg-panel-2 hover:text-fg')}>
+          <button key={c.path} data-path={c.path} onClick={() => onOpen(c.path)} style={{ paddingLeft: 10 + depth * 12 }} className={clsx('flex w-full items-center gap-1.5 py-1 pr-2 text-left text-xs', c.path === active ? 'bg-accent/10 text-fg' : 'text-muted hover:bg-panel-2 hover:text-fg')}>
             <FileCode2 size={13} className={editable.includes(c.path) ? 'shrink-0 text-accent' : 'shrink-0 text-faint'} />
             <span className="truncate font-mono">{c.name}</span>
             {modified.includes(c.path) && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-warn" title="modified" />}

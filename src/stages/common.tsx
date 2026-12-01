@@ -112,10 +112,10 @@ export function StageResult({ sp, stage, mock, onNext, isLast }: { sp: StageProg
   );
 }
 
-export function Choice({ selected, onClick, children, multi, state }: { selected: boolean; onClick: () => void; children: ReactNode; multi?: boolean; state?: 'correct' | 'wrong' }) {
+export function Choice({ selected, onClick, children, multi, state, opt }: { selected: boolean; onClick: () => void; children: ReactNode; multi?: boolean; state?: 'correct' | 'wrong'; opt?: number }) {
   const ring = state === 'correct' ? 'border-accent bg-accent/10' : state === 'wrong' ? 'border-danger bg-danger/10' : selected ? 'border-accent bg-accent/5' : 'border-line hover:border-line-strong bg-bg-2';
   return (
-    <button type="button" onClick={onClick} className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${ring}`}>
+    <button type="button" data-opt={opt} onClick={onClick} className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${ring}`}>
       <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border ${multi ? 'rounded' : 'rounded-full'} ${selected ? 'border-accent bg-accent' : 'border-line-strong'}`}>
         {selected && <span className={`${multi ? 'h-2 w-2 rounded-sm' : 'h-1.5 w-1.5 rounded-full'} bg-accent-ink`} />}
       </span>

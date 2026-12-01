@@ -1,0 +1,40 @@
+# Free Supabase projects pause after ~7 days without activity.
+# This pings the database through the REST API every 3 days so the project stays awake.
+#
+# Repository secrets required (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL       https://<ref>.supabase.co
+#   SUPABASE_ANON_KEY  the project's anon (public) key
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 3 */3 * *'   # 03:17 UTC every 3 days
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            code=$(curl -s -o body.json -w '%{http_code}' \
+              "$SUPABASE_URL/rest/v1/problems?select=id&limit=1" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+            echo "Attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then cat body.json; echo; exit 0; fi
+            sleep 20
+          done
+          echo "::error::Supabase did not respond with 200. If the project is paused, restore it from the dashboard."
+          exit 1
