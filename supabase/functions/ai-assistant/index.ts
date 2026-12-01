@@ -2,14 +2,14 @@
 //
 // Secrets (supabase secrets set ...):
 //   ANTHROPIC_API_KEY   required
-//   AI_MODEL            optional, default claude-opus-5-5
+//   AI_MODEL            optional, default claude-haiku-5-5 (cheap; set claude-opus-5-5 for a stronger assistant)
 //   AI_DAILY_LIMIT      optional, default 80 messages per user per day
 //
 // Deploy: supabase functions deploy ai-assistant
 import Anthropic from 'npm:@anthropic-ai/sdk@^1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const MODEL = Deno.env.get('AI_MODEL') ?? 'claude-opus-5-5';
+const MODEL = Deno.env.get('AI_MODEL') ?? 'claude-haiku-5-5';
 const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '80');
 
 const cors = {

@@ -4,6 +4,12 @@ import { Mail, KeyRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
+/** OAuth buttons are shown only for providers enabled in Supabase, e.g. VITE_AUTH_PROVIDERS=github,google */
+const OAUTH = ((import.meta.env.VITE_AUTH_PROVIDERS as string | undefined) ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter((s): s is 'github' | 'google' => s === 'github' || s === 'google');
+
 export default function Login() {
   const { session } = useAuth();
   const nav = useNavigate();
@@ -40,12 +46,16 @@ export default function Login() {
       <div className="card p-6">
         <h1 className="text-xl font-extrabold">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
         <p className="mt-1 text-sm text-muted">Sync your rating and progress across devices and appear on the leaderboard.</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button className="btn-ghost" onClick={() => oauth('github')}>GitHub</button>
-          <button className="btn-ghost" onClick={() => oauth('google')}>Google</button>
-        </div>
-        <div className="my-4 flex items-center gap-3 text-xs text-faint"><div className="h-px flex-1 bg-line" />or<div className="h-px flex-1 bg-line" /></div>
-        <form className="space-y-3" onSubmit={submit}>
+        {OAUTH.length > 0 && (
+          <>
+            <div className={`mt-5 grid gap-2 ${OAUTH.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {OAUTH.includes('github') && <button className="btn-ghost" onClick={() => oauth('github')}>GitHub</button>}
+              {OAUTH.includes('google') && <button className="btn-ghost" onClick={() => oauth('google')}>Google</button>}
+            </div>
+            <div className="my-4 flex items-center gap-3 text-xs text-faint"><div className="h-px flex-1 bg-line" />or<div className="h-px flex-1 bg-line" /></div>
+          </>
+        )}
+        <form className={`space-y-3 ${OAUTH.length ? '' : 'mt-5'}`} onSubmit={submit}>
           <input className="input" type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           {mode !== 'magic' && <input className="input" type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />}
           {msg && <div className={`rounded-lg px-3 py-2 text-sm ${msg.ok ? 'bg-accent/10 text-accent' : 'bg-danger/10 text-danger'}`}>{msg.text}</div>}
