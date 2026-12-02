@@ -27,7 +27,12 @@ export interface ProblemProgress {
   attempts: number;
   /** Mock-interview runs don't reveal explanations until the end */
   mock?: boolean;
+  /** Solved while signed out: not counted on the server. Solving it again while signed in rates it. */
+  unrated?: boolean;
 }
+
+/** Server-side streak for the signed-in user (source of truth when present). */
+export interface RemoteStreak { streak: number; lastActive: string | null }
 
 export interface Settings {
   unlockAll: boolean;
@@ -45,6 +50,7 @@ interface State {
   drill: { aiBug: { seen: number; correct: number }; predict: { seen: number; correct: number } };
   settings: Settings;
   username?: string;
+  remote?: RemoteStreak;
 
   hintsTaken: (pid: string, sid: string) => number;
   takeHint: (pid: string, sid: string) => void;
@@ -57,11 +63,14 @@ interface State {
   setNotes: (pid: string, text: string) => void;
   drillResult: (kind: 'aiBug' | 'predict', correct: boolean) => void;
   setSettings: (s: Partial<Settings>) => void;
-  hydrateRemote: (r: { rating: number; ratedCount: number; progress: Record<string, ProblemProgress>; username?: string }) => void;
+  hydrateRemote: (r: { rating: number; ratedCount: number; progress: Record<string, ProblemProgress>; username?: string; remote: RemoteStreak }) => void;
+  setRemoteStreak: (r: RemoteStreak) => void;
   resetAll: () => void;
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** YYYY-MM-DD in the user's local time zone. */
+export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const today = () => dayKey(new Date());
 
 const emptyStage = (): StageProgress => ({ done: false, correct: false, score: 0, wrongAttempts: 0, hintsUsed: 0, revealed: false, timeSec: 0 });
 
@@ -145,13 +154,30 @@ export const useStore = create<State>()(
         setSettings: (s) => set((st) => ({ settings: { ...st.settings, ...s } })),
         hydrateRemote: (r) =>
           set((st) => {
-            const merged = { ...st.progress };
+            // Data left in this browser by a different account is dropped, not merged.
+            const otherUser = !!st.username && !!r.username && st.username !== r.username;
+            const local = otherUser ? {} : st.progress;
+            const merged: Record<string, ProblemProgress> = {};
+            for (const [pid, lp] of Object.entries(local)) {
+              // Completed here but not on the server (solved as a guest): keep it, labelled unrated.
+              merged[pid] = lp.completed ? { ...lp, unrated: true, ratingDelta: undefined } : lp;
+            }
             for (const [pid, rp] of Object.entries(r.progress)) {
               const lp = merged[pid];
-              merged[pid] = !lp ? rp : { ...lp, ...rp, stages: { ...lp.stages, ...rp.stages }, completed: lp.completed || rp.completed };
+              merged[pid] = !lp
+                ? rp
+                : { ...lp, ...rp, stages: { ...lp.stages, ...rp.stages }, completed: lp.completed || rp.completed, unrated: rp.completed ? undefined : lp.unrated };
             }
-            return { rating: r.rating, ratedCount: r.ratedCount, progress: merged, username: r.username };
+            return {
+              rating: r.rating,
+              ratedCount: r.ratedCount,
+              progress: merged,
+              username: r.username,
+              remote: r.remote,
+              ...(otherUser ? { ratingHistory: [], activity: {}, buffers: {}, notes: {}, drill: initial.drill } : {}),
+            };
           }),
+        setRemoteStreak: (r) => set({ remote: r }),
         resetAll: () => set({ ...initial }),
       };
     },
@@ -186,12 +212,22 @@ export function streak(activity: Record<string, number>) {
   let n = 0;
   const d = new Date();
   // today counts if active; otherwise streak continues from yesterday
-  if (!activity[d.toISOString().slice(0, 10)]) d.setDate(d.getDate() - 1);
-  while (activity[d.toISOString().slice(0, 10)]) {
+  if (!activity[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (activity[dayKey(d)]) {
     n++;
     d.setDate(d.getDate() - 1);
   }
   return n;
+}
+
+/** Streak to show: the server's when signed in (it follows the user across devices), else this browser's. */
+export function displayStreak(remote: RemoteStreak | undefined, activity: Record<string, number>) {
+  if (!remote) return streak(activity);
+  if (!remote.lastActive) return 0;
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  // Still alive if last practice was today or yesterday (local days).
+  return remote.lastActive >= dayKey(y) ? remote.streak : 0;
 }
 
 export function dailyProblemId(rating: number) {

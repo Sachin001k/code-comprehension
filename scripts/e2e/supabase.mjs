@@ -113,6 +113,30 @@ ok('found unsolved problems for the bot', fresh.length >= 2, `${fresh.length} le
   ok('test account is hidden from the public leaderboard', !(lb ?? []).some((r) => r.username === 'e2e_bot'), (lb ?? []).some((r) => r.username === 'e2e_bot') ? 'run supabase/migrations/0003_hide_test_accounts.sql' : '');
 }
 
+// streaks (migration 0004): any practice counts, local day accepted only within ±1 day of UTC
+{
+  const utc = new Date().toISOString().slice(0, 10);
+  const shift = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const first = await db.rpc('record_activity', { p_day: utc });
+  if (first.error?.code === 'PGRST202') {
+    ok('record_activity exists', false, 'run supabase/migrations/0004_streak_local_day.sql');
+  } else {
+    const before = (await db.from('profiles').select('streak, last_active').eq('id', user.id).single()).data;
+    ok('record_activity records practice', !first.error && first.data.streak >= 1 && !!first.data.last_active, first.error?.message ?? JSON.stringify(first.data));
+    const again = await db.rpc('record_activity', { p_day: before.last_active });
+    ok('same day twice does not grow the streak', !again.error && again.data.streak === before.streak, JSON.stringify(again.data));
+    const future = await db.rpc('record_activity', { p_day: shift(utc, 10) });
+    ok('a forged future day is clamped', !future.error && future.data.last_active <= shift(utc, 1), JSON.stringify(future.data));
+    const past = await db.rpc('record_activity', { p_day: '2020-01-01' });
+    ok('a forged past day changes nothing', !past.error && past.data.streak === future.data.streak && past.data.last_active === future.data.last_active);
+    const direct = await db.rpc('cc_bump_streak', { uid: user.id, d: shift(utc, 1) });
+    ok('internal streak function is not callable by users', !!direct.error);
+    await db.from('profiles').update({ streak: 999 }).eq('id', user.id);
+    const { data: me } = await db.from('profiles').select('streak').eq('id', user.id).single();
+    ok('cannot set own streak directly', me.streak !== 999, `streak ${me.streak}`);
+  }
+}
+
 // edge function presence (informational)
 {
   const r = await fetch(`${URL_}/functions/v1/ai-assistant`, { method: 'OPTIONS' });

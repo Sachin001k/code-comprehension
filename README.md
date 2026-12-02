@@ -21,7 +21,7 @@ Progress is stored in the browser. To test every level without unlocking them, s
 
 1. Create a project at supabase.com.
 2. `cp .env.example .env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
-3. In the SQL editor, run the files in `supabase/migrations/` in order (`0001_init.sql`, `0002_grants.sql`, `0003_hide_test_accounts.sql`), then:
+3. In the SQL editor, run the files in `supabase/migrations/` in order (`0001_init.sql`, `0002_grants.sql`, `0003_hide_test_accounts.sql`, `0004_streak_local_day.sql`), then:
    ```bash
    npm run gen:seed        # writes supabase/seed_problems.sql from the content bank
    ```

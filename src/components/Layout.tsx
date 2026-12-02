@@ -2,7 +2,7 @@ import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import { Code2, Flame, LayoutDashboard, ListChecks, Zap, Swords, Trophy, User, Moon, Sun, LogIn, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { useStore, streak } from '../lib/store';
+import { useStore, displayStreak } from '../lib/store';
 import { useAuth } from '../lib/auth';
 import { supabaseEnabled } from '../lib/supabase';
 import { RatingPill } from './ui';
@@ -46,10 +46,11 @@ export default function Layout() {
   useThemeSync();
   const rating = useStore((s) => s.rating);
   const activity = useStore((s) => s.activity);
+  const remote = useStore((s) => s.remote);
   const { session } = useAuth();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
-  const st = streak(activity);
+  const st = displayStreak(remote, activity);
 
   return (
     <div className="min-h-full">

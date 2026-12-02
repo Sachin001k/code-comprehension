@@ -123,7 +123,11 @@ export default function Problems() {
                   {[...new Set(p.stages.map((s) => s.kind))].map((k) => <span key={k} className="chip !text-[10px]">{STAGE_KIND_LABEL[k]}</span>)}
                   <span className="ml-auto flex items-center gap-1 text-[11px] text-faint"><Clock size={11} /> {Math.round(totalTimeSec(p) / 60)}m · {p.stages.length} stage{p.stages.length > 1 ? 's' : ''}</span>
                 </div>
-                {done && pp.score !== undefined && <div className="mt-2 text-[11px] text-accent">Best {Math.round(pp.score * 100)}%{pp.ratingDelta !== undefined && ` · ${pp.ratingDelta >= 0 ? '+' : ''}${pp.ratingDelta}`}</div>}
+                {done && pp.unrated ? (
+                  <div className="mt-2 text-[11px] text-warn" title="Solved while signed out, so it isn't counted on your rating. Solve it again while signed in to count it.">
+                    Practice (unrated){pp.score !== undefined && ` · ${Math.round(pp.score * 100)}%`} · solve again to count it
+                  </div>
+                ) : done && pp.score !== undefined && <div className="mt-2 text-[11px] text-accent">Best {Math.round(pp.score * 100)}%{pp.ratingDelta !== undefined && ` · ${pp.ratingDelta >= 0 ? '+' : ''}${pp.ratingDelta}`}</div>}
               </Link>
             );
           })}

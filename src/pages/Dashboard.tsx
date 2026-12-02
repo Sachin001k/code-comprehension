@@ -3,14 +3,14 @@ import { Lock, Flame, Target, Sparkles, ArrowRight, Swords, Zap, Bot, Search, Bu
 import { useMemo } from 'react';
 import { PROBLEMS, PROBLEM_BY_ID, LANG_LABEL } from '../content';
 import { LEVELS, STAGE_KIND_LABEL, type StageKind } from '../content/types';
-import { useStore, levelStats, isLevelUnlocked, streak, dailyProblemId, UNLOCK_FRACTION } from '../lib/store';
+import { useStore, levelStats, isLevelUnlocked, displayStreak, dailyProblemId, UNLOCK_FRACTION } from '../lib/store';
 import { LevelBadge, ProgressBar, RatingPill, Stat } from '../components/ui';
 import { levelColor, titleFor } from '../lib/rating';
 
 export default function Dashboard() {
-  const { rating, progress, activity, ratingHistory, settings } = useStore();
+  const { rating, progress, activity, ratingHistory, settings, remote } = useStore();
   const solved = Object.values(progress).filter((p) => p.completed).length;
-  const st = streak(activity);
+  const st = displayStreak(remote, activity);
   const daily = PROBLEM_BY_ID[dailyProblemId(rating) ?? ''];
   const t = titleFor(rating);
   const isNew = solved === 0 && !Object.keys(progress).length;

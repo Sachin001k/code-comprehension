@@ -77,7 +77,11 @@ export default function Profile() {
                   <LevelBadge level={pr.level} />
                   <span className="min-w-0 flex-1 truncate">{pr.title}</span>
                   <span className="font-mono text-xs">{Math.round((p.score ?? 0) * 100)}%</span>
-                  <span className={`w-12 text-right font-mono text-xs ${(p.ratingDelta ?? 0) >= 0 ? 'text-accent' : 'text-danger'}`}>{(p.ratingDelta ?? 0) >= 0 ? '+' : ''}{p.ratingDelta ?? 0}</span>
+                  {p.unrated ? (
+                    <span className="text-right text-[11px] text-warn" title="Solved while signed out. Solve it again while signed in to count it.">unrated</span>
+                  ) : (
+                    <span className={`w-12 text-right font-mono text-xs ${(p.ratingDelta ?? 0) >= 0 ? 'text-accent' : 'text-danger'}`}>{(p.ratingDelta ?? 0) >= 0 ? '+' : ''}{p.ratingDelta ?? 0}</span>
+                  )}
                 </Link>
               );
             })}
