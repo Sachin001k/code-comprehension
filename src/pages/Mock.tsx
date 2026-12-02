@@ -6,7 +6,7 @@ import { PROBLEMS, LANG_LABEL, totalTimeSec } from '../content';
 import { PRESETS, PERSONAS, type CompanyPreset } from '../content/personas';
 import { useStore } from '../lib/store';
 import { LevelBadge, RatingPill } from '../components/ui';
-import type { Problem } from '../content/types';
+import type { ProblemMeta as Problem } from '../content/types';
 
 function candidates(p: CompanyPreset): Problem[] {
   const multi = PROBLEMS.filter((x) => x.stages.length >= 3 && p.levels.includes(x.level));

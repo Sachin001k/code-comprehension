@@ -12,7 +12,10 @@
     "gen:seed": "tsx scripts/gen-seed.ts",
     "e2e:runtime": "node scripts/e2e/runtime.mjs",
     "e2e:ui": "node scripts/e2e/playthrough.mjs",
-    "e2e:supabase": "node scripts/e2e/supabase.mjs"
+    "e2e:supabase": "node scripts/e2e/supabase.mjs",
+    "gen:meta": "tsx scripts/gen-meta.ts",
+    "predev": "tsx scripts/gen-meta.ts",
+    "prebuild": "tsx scripts/gen-meta.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

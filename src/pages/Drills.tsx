@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bot, Terminal, ArrowRight, RotateCcw, CheckCircle2, XCircle, ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
-import { ALL_STAGES, LANG_LABEL, type StageRef } from '../content';
+import { loadAllStages, LANG_LABEL, type StageRef } from '../content';
 import type { PredictStage, ReviewAiStage, Level } from '../content/types';
 import { PERSONAS } from '../content/personas';
 import { useStore, isLevelUnlocked } from '../lib/store';
@@ -19,9 +19,11 @@ export default function Drills() {
   const [deck, setDeck] = useState<StageRef[]>([]);
   const [i, setI] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
+  const [allStages, setAllStages] = useState<StageRef[] | null>(null);
+  useEffect(() => { loadAllStages().then(setAllStages).catch(() => setAllStages([])); }, []);
 
   const pool = (m: Mode) =>
-    ALL_STAGES.filter(({ problem, stage }) =>
+    (allStages ?? []).filter(({ problem, stage }) =>
       levels.includes(problem.level) &&
       isLevelUnlocked(problem.level, progress, rating, settings.unlockAll) &&
       (m === 'aiBug' ? stage.kind === 'review-ai' : stage.kind === 'predict' && !!(stage as PredictStage).options),
@@ -106,7 +108,7 @@ export default function Drills() {
               <div className="mt-1 flex-1 text-sm text-muted">{desc}</div>
               <div className="mt-4 flex items-center gap-3">
                 <button className="btn-primary" disabled={!n} onClick={() => start(m)}>Start <ArrowRight size={15} /></button>
-                <span className="text-xs text-faint">{n} cards available · lifetime {stat.correct}/{stat.seen}</span>
+                <span className="text-xs text-faint">{allStages ? n : '…'} cards available · lifetime {stat.correct}/{stat.seen}</span>
               </div>
             </div>
           );

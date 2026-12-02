@@ -10,7 +10,7 @@ await page.goto(BASE + '/');
 page.setDefaultTimeout(0);
 
 const report = await page.evaluate(async (filter) => {
-  const { PROBLEMS } = await import('/src/content/index.ts');
+  const PROBLEMS = await (await import('/src/content/index.ts')).loadAllProblems();
   const { runTests } = await import('/src/runner/client.ts');
   const out = [];
   for (const p of PROBLEMS) {

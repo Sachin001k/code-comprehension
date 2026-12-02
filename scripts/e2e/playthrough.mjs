@@ -13,7 +13,7 @@ page.on('pageerror', (e) => errors.push(`[${page.url()}] ${e.message}`));
 
 await page.goto(BASE + '/');
 const problems = await page.evaluate(async (filter) => {
-  const { PROBLEMS } = await import('/src/content/index.ts');
+  const PROBLEMS = await (await import('/src/content/index.ts')).loadAllProblems();
   return PROBLEMS.filter((p) => !filter || p.id.includes(filter));
 }, filter);
 
@@ -23,7 +23,8 @@ const t0 = Date.now();
 
 for (const p of problems) {
   try {
-    // fresh local state per problem, all levels unlocked
+    // fresh local state per problem, all levels unlocked (recover if a previous failure left an error page)
+    if (!page.url().startsWith(BASE)) await page.goto(BASE + '/');
     await page.evaluate(() => localStorage.setItem('cc-arena-v1', JSON.stringify({ state: { settings: { unlockAll: true, theme: 'dark' } }, version: 0 })));
     await page.goto(`${BASE}/p/${p.id}`);
     await page.waitForSelector('h2', { timeout: 15000 });

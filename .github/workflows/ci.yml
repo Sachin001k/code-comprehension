@@ -19,6 +19,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Problem metadata is up to date
+        run: npm run gen:meta && git diff --exit-code src/content/meta.generated.ts
       - name: Type-check
         run: npx tsc -b
       - name: Build

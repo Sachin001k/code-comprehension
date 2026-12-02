@@ -148,7 +148,23 @@ export interface Problem {
   persona?: PersonaId;
 }
 
-export const LEVELS: { level: Level; name: string; blurb: string; range: [number, number] }[] = [
+/** Lightweight listing data (generated); full problems are loaded on demand. */
+export interface ProblemMeta {
+  id: string;
+  title: string;
+  level: Level;
+  rating: number;
+  lang: Lang;
+  domain: string;
+  companies: Company[];
+  tags: string[];
+  summary: string;
+  /** Source file in content/problems (without .ts) */
+  file: string;
+  stages: { id: string; kind: StageKind; timeLimitSec: number }[];
+}
+
+export const LEVELS:{ level: Level; name: string; blurb: string; range: [number, number] }[] = [
   { level: 1, name: 'Line Reader', blurb: 'Syntax, idioms, return values, simple control flow.', range: [600, 1200] },
   { level: 2, name: 'Function Tracer', blurb: 'Recursion, mutation, aliasing, closures, edge cases.', range: [1100, 1600] },
   { level: 3, name: 'Module Navigator', blurb: 'Cross-file call paths, data flow, dependency injection, first debugging.', range: [1500, 2000] },

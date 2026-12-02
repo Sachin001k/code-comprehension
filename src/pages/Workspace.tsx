@@ -5,8 +5,8 @@ import {
   ChevronLeft, FileCode2, Folder, Pencil, Clock, X, Terminal, ListTodo, Bot, NotebookPen, Check, RotateCcw,
   CheckCircle2, XCircle, ChevronDown, ChevronUp, Eye, FolderTree, Code2,
 } from 'lucide-react';
-import { PROBLEM_BY_ID, LANG_LABEL, COMPANY_LABEL } from '../content';
-import { STAGE_KIND_LABEL, type PersonaId, type Stage } from '../content/types';
+import { loadProblem, LANG_LABEL, COMPANY_LABEL } from '../content';
+import { STAGE_KIND_LABEL, type PersonaId, type Problem, type Stage } from '../content/types';
 import { PERSONAS, PRESETS } from '../content/personas';
 import { useStore } from '../lib/store';
 import { stageScore } from '../lib/rating';
@@ -23,12 +23,32 @@ import Scorecard, { type SessionMetrics } from './Scorecard';
 type RightTab = 'task' | 'ai' | 'notes';
 type MobileTab = 'files' | 'code' | 'task' | 'ai' | 'notes';
 
-export default function Workspace() {
+/** Loads the full problem (code, tests, answers) on demand, then mounts the workspace. */
+export default function WorkspaceRoute() {
   useThemeSync();
   const { id = '' } = useParams();
+  const [state, setState] = useState<{ id: string; problem?: Problem; missing?: boolean }>({ id });
+  useEffect(() => {
+    let live = true;
+    setState({ id });
+    loadProblem(id).then((p) => live && setState({ id, problem: p, missing: !p })).catch(() => live && setState({ id, missing: true }));
+    return () => { live = false; };
+  }, [id]);
+  if (state.id === id && state.problem) return <Workspace key={id} problem={state.problem} />;
+  if (state.id === id && state.missing) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-3 text-muted">
+        Problem not found. <Link to="/problems" className="btn-ghost">Back to problems</Link>
+      </div>
+    );
+  }
+  return <div className="flex h-screen items-center justify-center text-sm text-muted">Loading problem…</div>;
+}
+
+function Workspace({ problem }: { problem: Problem }) {
+  const id = problem.id;
   const [sp] = useSearchParams();
   const nav = useNavigate();
-  const problem = PROBLEM_BY_ID[id];
   const preset = PRESETS.find((p) => p.id === sp.get('mock'));
   const mock = !!preset;
 
