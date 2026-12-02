@@ -28,6 +28,10 @@ function exec(cmd: string, args: string[], opts: { cwd?: string; input?: string;
     p.stdout.on('data', (d) => (stdout += d));
     p.stderr.on('data', (d) => (stderr += d));
     p.on('close', (code) => { clearTimeout(t); res({ code, stdout, stderr, timedOut }); });
+    p.on('error', (e) => { clearTimeout(t); res({ code: -1, stdout, stderr: stderr + String(e), timedOut }); });
+    // A child that exits before reading stdin (fast compile error, program that ignores input)
+    // closes the pipe; without this handler the EPIPE crashes the whole validator.
+    p.stdin.on('error', () => {});
     p.stdin.end(opts.input ?? '');
   });
 }
