@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Lock, Flame, Target, Sparkles, ArrowRight, Swords, Zap, Bot, Search, Bug, GitBranch } from 'lucide-react';
+import { Lock, Flame, Target, ArrowRight, Swords, Zap, Bot, Search, Bug, GitBranch } from 'lucide-react';
 import { useMemo } from 'react';
 import { PROBLEMS, PROBLEM_BY_ID, LANG_LABEL } from '../content';
 import { LEVELS, STAGE_KIND_LABEL, type StageKind } from '../content/types';
@@ -41,7 +41,6 @@ export default function Dashboard() {
         <section className="relative overflow-hidden rounded-2xl border border-line bg-panel p-6 md:p-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
           <div className="relative max-w-2xl">
-            <span className="chip mb-4"><Sparkles size={12} className="text-accent" /> The new interview round, finally practisable</span>
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
               Read code you’ve never seen.<br /><span className="text-accent">Out-think the AI next to you.</span>
             </h1>
