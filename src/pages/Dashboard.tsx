@@ -42,7 +42,7 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
           <div className="relative max-w-2xl">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
-              Read code you’ve never seen.<br /><span className="text-accent">Out-think the AI next to you.</span>
+              Learn to read code you’ve never seen.<br /><span className="text-accent">Out-think the AI next to you.</span>
             </h1>
             <p className="mt-4 text-muted md:text-lg">
               Google, Meta, Atlassian, Canva and more now drop you into an unfamiliar codebase with an imperfect AI assistant. Practise orienting, tracing, debugging, extending and verifying across {PROBLEMS.length} problems and {stageCount} stages, from L1 to 3000-rated Grandmaster.
